@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI ↔ Imperial Converter — Orlando D'Errico</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --card: #16161f;
+    --border: #2a2a3d;
+    --accent: #b22234;
+    --accent2: #3c3b6e;
+    --gold: #c8a951;
+    --text: #e8e8f0;
+    --muted: #8888a8;
+    --dim: #5a5a7a;
+    --green: #4caf7d;
+    --blue: #4a90d9;
+    --radius: 10px;
+    --font: 'Courier New', 'Lucida Console', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--bg2);
+    border-bottom: 2px solid var(--accent);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .flag {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .flag-stripe { width: 36px; height: 5px; border-radius: 1px; }
+  .flag-stripe.r { background: var(--accent); }
+  .flag-stripe.w { background: #e8e8f0; }
+  .header-text h1 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .header-text p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .stars {
+    margin-left: auto;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+  }
+
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding: 0 1rem;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    padding: 0.85rem 1rem;
+    text-transform: uppercase;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  main { padding: 2rem; max-width: 860px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    background: var(--accent2);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .section-title { font-size: 1.1rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+  .section-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 2px; }
+
+  .converter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  @media (max-width: 600px) { .converter-grid { grid-template-columns: 1fr; } }
+
+  .unit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+  }
+  .unit-card label {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .unit-card .input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .unit-card input[type=number] {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 1.1rem;
+    padding: 0.55rem 0.8rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+  }
+  .unit-card input[type=number]::-webkit-inner-spin-button,
+  .unit-card input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .unit-card input[type=number]:focus { border-color: var(--gold); }
+  .unit-badge {
+    background: var(--accent2);
+    border: 1px solid var(--dim);
+    border-radius: 5px;
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    padding: 0.3rem 0.55rem;
+    white-space: nowrap;
+  }
+  .side-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .si-label { background: rgba(74,144,217,0.15); color: var(--blue); border: 1px solid rgba(74,144,217,0.3); }
+  .imp-label { background: rgba(178,34,52,0.15); color: #e06070; border: 1px solid rgba(178,34,52,0.3); }
+
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    color: var(--dim);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+  }
+  .arrow-sym { font-size: 1.4rem; color: var(--gold); }
+
+  .formula-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    margin-top: 0.8rem;
+  }
+  .formula-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+  .formula-text {
+    font-size: 0.82rem;
+    color: var(--gold);
+    line-height: 1.6;
+  }
+  .formula-text .fwd { color: var(--blue); }
+  .formula-text .rev { color: var(--green); }
+
+  .sub-selector {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .sub-selector button {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    padding: 0.4rem 0.8rem;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .sub-selector button:hover { border-color: var(--dim); color: var(--text); }
+  .sub-selector button.active {
+    background: var(--accent2);
+    border-color: var(--accent);
+    color: var(--gold);
+  }
+
+  .temp-note {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    font-style: italic;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--dim);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="flag">
+    <div class="flag-stripe r"></div>
+    <div class="flag-stripe w"></div>
+    <div class="flag-stripe r"></div>
+    <div class="flag-stripe w"></div>
+    <div class="flag-stripe r"></div>
+    <div class="flag-stripe w"></div>
+    <div class="flag-stripe r"></div>
+  </div>
+  <div class="header-text">
+    <h1>SI ↔ Imperial Converter</h1>
+    <p>Sistema Internazionale &nbsp;⟷&nbsp; Sistema Imperiale</p>
+  </div>
+  <div class="stars">★ ★ ★</div>
+</header>
+
+<nav id="nav"></nav>
+
+<main>
+  <div id="sections"></div>
+</main>
+
+<footer>★ &nbsp; E Pluribus Unum &nbsp; ★ &nbsp; Conversioni di Precisione &nbsp; ★<br><span style="color:var(--gold);letter-spacing:0.14em;font-size:0.7rem;">Creato da &nbsp; Orlando D&#39;Errico</span></footer>
+
+<script>
+const CATS = [
+  {
+    id: 'lunghezza', label: 'Lunghezza', icon: '📏',
+    sub: 'Sistema metrico → Imperiale',
+    units: [
+      { si: 'Metro', siSym: 'm', imp: 'Piede', impSym: 'ft',
+        toImp: v => v * 3.28084, toSI: v => v / 3.28084,
+        fwd: '1 m = 3.28084 ft &nbsp;→&nbsp; ft = m × 3.28084',
+        rev: '1 ft = 0.3048 m &nbsp;→&nbsp; m = ft × 0.3048' },
+      { si: 'Chilometro', siSym: 'km', imp: 'Miglio', impSym: 'mi',
+        toImp: v => v * 0.621371, toSI: v => v / 0.621371,
+        fwd: '1 km = 0.621371 mi &nbsp;→&nbsp; mi = km × 0.621371',
+        rev: '1 mi = 1.60934 km &nbsp;→&nbsp; km = mi × 1.60934' },
+      { si: 'Centimetro', siSym: 'cm', imp: 'Pollice', impSym: 'in',
+        toImp: v => v * 0.393701, toSI: v => v / 0.393701,
+        fwd: '1 cm = 0.393701 in &nbsp;→&nbsp; in = cm × 0.393701',
+        rev: '1 in = 2.54 cm &nbsp;→&nbsp; cm = in × 2.54' },
+      { si: 'Metro', siSym: 'm', imp: 'Iarda', impSym: 'yd',
+        toImp: v => v * 1.09361, toSI: v => v / 1.09361,
+        fwd: '1 m = 1.09361 yd &nbsp;→&nbsp; yd = m × 1.09361',
+        rev: '1 yd = 0.9144 m &nbsp;→&nbsp; m = yd × 0.9144' },
+    ]
+  },
+  {
+    id: 'massa', label: 'Massa', icon: '⚖️',
+    sub: 'Unità di peso e massa',
+    units: [
+      { si: 'Chilogrammo', siSym: 'kg', imp: 'Libbra', impSym: 'lb',
+        toImp: v => v * 2.20462, toSI: v => v / 2.20462,
+        fwd: '1 kg = 2.20462 lb &nbsp;→&nbsp; lb = kg × 2.20462',
+        rev: '1 lb = 0.453592 kg &nbsp;→&nbsp; kg = lb × 0.453592' },
+      { si: 'Grammo', siSym: 'g', imp: 'Oncia', impSym: 'oz',
+        toImp: v => v * 0.035274, toSI: v => v / 0.035274,
+        fwd: '1 g = 0.035274 oz &nbsp;→&nbsp; oz = g × 0.035274',
+        rev: '1 oz = 28.3495 g &nbsp;→&nbsp; g = oz × 28.3495' },
+      { si: 'Tonnellata', siSym: 't', imp: 'Ton (US)', impSym: 'ton',
+        toImp: v => v * 1.10231, toSI: v => v / 1.10231,
+        fwd: '1 t = 1.10231 ton &nbsp;→&nbsp; ton = t × 1.10231',
+        rev: '1 ton = 0.907185 t &nbsp;→&nbsp; t = ton × 0.907185' },
+    ]
+  },
+  {
+    id: 'forza', label: 'Forza', icon: '💪',
+    sub: 'Newton, Libbra-forza e derivati',
+    units: [
+      { si: 'Newton', siSym: 'N', imp: 'Libbra-forza', impSym: 'lbf',
+        toImp: v => v * 0.224809, toSI: v => v / 0.224809,
+        fwd: '1 N = 0.224809 lbf &nbsp;→&nbsp; lbf = N × 0.224809',
+        rev: '1 lbf = 4.44822 N &nbsp;→&nbsp; N = lbf × 4.44822' },
+      { si: 'Kilonewton', siSym: 'kN', imp: 'Libbra-forza', impSym: 'lbf',
+        toImp: v => v * 224.809, toSI: v => v / 224.809,
+        fwd: '1 kN = 224.809 lbf &nbsp;→&nbsp; lbf = kN × 224.809',
+        rev: '1 lbf = 0.00444822 kN &nbsp;→&nbsp; kN = lbf / 224.809' },
+      { si: 'Newton', siSym: 'N', imp: 'Once-forza', impSym: 'ozf',
+        toImp: v => v * 3.59694, toSI: v => v / 3.59694,
+        fwd: '1 N = 3.59694 ozf &nbsp;→&nbsp; ozf = N × 3.59694',
+        rev: '1 ozf = 0.278014 N &nbsp;→&nbsp; N = ozf × 0.278014' },
+    ]
+  },
+  {
+    id: 'pressione', label: 'Pressione', icon: '🔩',
+    sub: 'Pascal, PSI, Bar e atmosfere',
+    units: [
+      { si: 'Pascal', siSym: 'Pa', imp: 'PSI', impSym: 'psi',
+        toImp: v => v * 0.000145038, toSI: v => v / 0.000145038,
+        fwd: '1 Pa = 0.000145038 psi &nbsp;→&nbsp; psi = Pa × 0.000145038',
+        rev: '1 psi = 6894.76 Pa &nbsp;→&nbsp; Pa = psi × 6894.76' },
+      { si: 'Kilopascal', siSym: 'kPa', imp: 'PSI', impSym: 'psi',
+        toImp: v => v * 0.145038, toSI: v => v / 0.145038,
+        fwd: '1 kPa = 0.145038 psi &nbsp;→&nbsp; psi = kPa × 0.145038',
+        rev: '1 psi = 6.89476 kPa &nbsp;→&nbsp; kPa = psi × 6.89476' },
+      { si: 'Bar', siSym: 'bar', imp: 'PSI', impSym: 'psi',
+        toImp: v => v * 14.5038, toSI: v => v / 14.5038,
+        fwd: '1 bar = 14.5038 psi &nbsp;→&nbsp; psi = bar × 14.5038',
+        rev: '1 psi = 0.0689476 bar &nbsp;→&nbsp; bar = psi × 0.0689476' },
+      { si: 'Atmosfera', siSym: 'atm', imp: 'PSI', impSym: 'psi',
+        toImp: v => v * 14.6959, toSI: v => v / 14.6959,
+        fwd: '1 atm = 14.6959 psi &nbsp;→&nbsp; psi = atm × 14.6959',
+        rev: '1 psi = 0.068046 atm &nbsp;→&nbsp; atm = psi × 0.068046' },
+    ]
+  },
+  {
+    id: 'velocita', label: 'Velocità', icon: '🚀',
+    sub: 'Metri/sec, Km/h, Miglia/h, Nodi',
+    units: [
+      { si: 'Km/h', siSym: 'km/h', imp: 'Miglia/h', impSym: 'mph',
+        toImp: v => v * 0.621371, toSI: v => v / 0.621371,
+        fwd: '1 km/h = 0.621371 mph &nbsp;→&nbsp; mph = km/h × 0.621371',
+        rev: '1 mph = 1.60934 km/h &nbsp;→&nbsp; km/h = mph × 1.60934' },
+      { si: 'm/s', siSym: 'm/s', imp: 'Piedi/sec', impSym: 'ft/s',
+        toImp: v => v * 3.28084, toSI: v => v / 3.28084,
+        fwd: '1 m/s = 3.28084 ft/s &nbsp;→&nbsp; ft/s = m/s × 3.28084',
+        rev: '1 ft/s = 0.3048 m/s &nbsp;→&nbsp; m/s = ft/s × 0.3048' },
+      { si: 'Km/h', siSym: 'km/h', imp: 'Nodi', impSym: 'kn',
+        toImp: v => v * 0.539957, toSI: v => v / 0.539957,
+        fwd: '1 km/h = 0.539957 kn &nbsp;→&nbsp; kn = km/h × 0.539957',
+        rev: '1 kn = 1.852 km/h &nbsp;→&nbsp; km/h = kn × 1.852' },
+      { si: 'm/s', siSym: 'm/s', imp: 'Miglia/h', impSym: 'mph',
+        toImp: v => v * 2.23694, toSI: v => v / 2.23694,
+        fwd: '1 m/s = 2.23694 mph &nbsp;→&nbsp; mph = m/s × 2.23694',
+        rev: '1 mph = 0.44704 m/s &nbsp;→&nbsp; m/s = mph × 0.44704' },
+    ]
+  },
+  {
+    id: 'temperatura', label: 'Temperatura', icon: '🌡️',
+    sub: 'Celsius, Fahrenheit, Kelvin',
+    special: true,
+    units: [
+      { si: 'Celsius', siSym: '°C', imp: 'Fahrenheit', impSym: '°F',
+        toImp: v => (v * 9/5) + 32, toSI: v => (v - 32) * 5/9,
+        fwd: '°F = (°C × 9/5) + 32',
+        rev: '°C = (°F − 32) × 5/9' },
+      { si: 'Kelvin', siSym: 'K', imp: 'Fahrenheit', impSym: '°F',
+        toImp: v => (v - 273.15) * 9/5 + 32, toSI: v => (v - 32) * 5/9 + 273.15,
+        fwd: '°F = (K − 273.15) × 9/5 + 32',
+        rev: 'K = (°F − 32) × 5/9 + 273.15' },
+      { si: 'Celsius', siSym: '°C', imp: 'Kelvin', impSym: 'K',
+        toImp: v => v + 273.15, toSI: v => v - 273.15,
+        fwd: 'K = °C + 273.15',
+        rev: '°C = K − 273.15' },
+    ]
+  },
+  {
+    id: 'potenza', label: 'Potenza', icon: '⚡',
+    sub: 'Watt, Cavalli vapore, BTU/h',
+    units: [
+      { si: 'Watt', siSym: 'W', imp: 'Cavalli vapore', impSym: 'hp',
+        toImp: v => v * 0.00134102, toSI: v => v / 0.00134102,
+        fwd: '1 W = 0.00134102 hp &nbsp;→&nbsp; hp = W × 0.00134102',
+        rev: '1 hp = 745.7 W &nbsp;→&nbsp; W = hp × 745.7' },
+      { si: 'Kilowatt', siSym: 'kW', imp: 'Cavalli vapore', impSym: 'hp',
+        toImp: v => v * 1.34102, toSI: v => v / 1.34102,
+        fwd: '1 kW = 1.34102 hp &nbsp;→&nbsp; hp = kW × 1.34102',
+        rev: '1 hp = 0.7457 kW &nbsp;→&nbsp; kW = hp × 0.7457' },
+      { si: 'Watt', siSym: 'W', imp: 'BTU/h', impSym: 'BTU/h',
+        toImp: v => v * 3.41214, toSI: v => v / 3.41214,
+        fwd: '1 W = 3.41214 BTU/h &nbsp;→&nbsp; BTU/h = W × 3.41214',
+        rev: '1 BTU/h = 0.293071 W &nbsp;→&nbsp; W = BTU/h × 0.293071' },
+      { si: 'Kilowatt', siSym: 'kW', imp: 'BTU/h', impSym: 'BTU/h',
+        toImp: v => v * 3412.14, toSI: v => v / 3412.14,
+        fwd: '1 kW = 3412.14 BTU/h &nbsp;→&nbsp; BTU/h = kW × 3412.14',
+        rev: '1 BTU/h = 0.000293071 kW &nbsp;→&nbsp; kW = BTU/h / 3412.14' },
+    ]
+  },
+  {
+    id: 'area', label: 'Area', icon: '🗺️',
+    sub: 'Metri quadrati, Piedi quadrati, Acri',
+    units: [
+      { si: 'Metro²', siSym: 'm²', imp: 'Piede²', impSym: 'ft²',
+        toImp: v => v * 10.7639, toSI: v => v / 10.7639,
+        fwd: '1 m² = 10.7639 ft² &nbsp;→&nbsp; ft² = m² × 10.7639',
+        rev: '1 ft² = 0.092903 m² &nbsp;→&nbsp; m² = ft² × 0.092903' },
+      { si: 'Ettaro', siSym: 'ha', imp: 'Acro', impSym: 'ac',
+        toImp: v => v * 2.47105, toSI: v => v / 2.47105,
+        fwd: '1 ha = 2.47105 ac &nbsp;→&nbsp; ac = ha × 2.47105',
+        rev: '1 ac = 0.404686 ha &nbsp;→&nbsp; ha = ac × 0.404686' },
+      { si: 'Km²', siSym: 'km²', imp: 'Miglio²', impSym: 'mi²',
+        toImp: v => v * 0.386102, toSI: v => v / 0.386102,
+        fwd: '1 km² = 0.386102 mi² &nbsp;→&nbsp; mi² = km² × 0.386102',
+        rev: '1 mi² = 2.58999 km² &nbsp;→&nbsp; km² = mi² × 2.58999' },
+      { si: 'cm²', siSym: 'cm²', imp: 'Pollice²', impSym: 'in²',
+        toImp: v => v * 0.155, toSI: v => v / 0.155,
+        fwd: '1 cm² = 0.155 in² &nbsp;→&nbsp; in² = cm² × 0.155',
+        rev: '1 in² = 6.4516 cm² &nbsp;→&nbsp; cm² = in² × 6.4516' },
+    ]
+  },
+];
+
+const nav = document.getElementById('nav');
+const sectionsEl = document.getElementById('sections');
+const state = {};
+
+CATS.forEach((cat, ci) => {
+  state[cat.id] = { sub: 0, siVal: '', impVal: '' };
+
+  const btn = document.createElement('button');
+  btn.textContent = cat.label;
+  btn.dataset.id = cat.id;
+  if (ci === 0) btn.classList.add('active');
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + cat.id).classList.add('active');
+  });
+  nav.appendChild(btn);
+
+  const sec = document.createElement('div');
+  sec.className = 'section' + (ci === 0 ? ' active' : '');
+  sec.id = 'sec-' + cat.id;
+
+  sec.innerHTML = `
+    <div class="section-header">
+      <div class="section-icon">${cat.icon}</div>
+      <div>
+        <div class="section-title">${cat.label}</div>
+        <div class="section-sub">${cat.sub}</div>
+      </div>
+    </div>
+    <div class="sub-selector" id="sub-${cat.id}"></div>
+    <div id="conv-${cat.id}"></div>
+  `;
+  sectionsEl.appendChild(sec);
+
+  const subSel = sec.querySelector('#sub-' + cat.id);
+  cat.units.forEach((u, ui) => {
+    const sb = document.createElement('button');
+    sb.textContent = `${u.siSym} ↔ ${u.impSym}`;
+    if (ui === 0) sb.classList.add('active');
+    sb.addEventListener('click', () => {
+      subSel.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      sb.classList.add('active');
+      state[cat.id].sub = ui;
+      state[cat.id].siVal = '';
+      state[cat.id].impVal = '';
+      renderConv(cat, sec);
+    });
+    subSel.appendChild(sb);
+  });
+
+  renderConv(cat, sec);
+});
+
+function fmt(v) {
+  if (v === '' || isNaN(v)) return '';
+  const n = parseFloat(v);
+  if (Math.abs(n) >= 1e6 || (Math.abs(n) < 1e-3 && n !== 0)) return n.toExponential(6);
+  const s = parseFloat(n.toPrecision(8)).toString();
+  return s;
+}
+
+function renderConv(cat, sec) {
+  const conv = sec.querySelector('#conv-' + cat.id);
+  const ui = state[cat.id].sub;
+  const u = cat.units[ui];
+
+  conv.innerHTML = `
+    <div class="converter-grid">
+      <div class="unit-card">
+        <label>${u.si} (${u.siSym})</label>
+        <div class="input-row">
+          <input type="number" id="si-${cat.id}" placeholder="0" value="${state[cat.id].siVal}" step="any">
+          <span class="unit-badge">${u.siSym}</span>
+        </div>
+        <span class="side-label si-label">SI / Metrico</span>
+      </div>
+      <div class="unit-card">
+        <label>${u.imp} (${u.impSym})</label>
+        <div class="input-row">
+          <input type="number" id="imp-${cat.id}" placeholder="0" value="${state[cat.id].impVal}" step="any">
+          <span class="unit-badge">${u.impSym}</span>
+        </div>
+        <span class="side-label imp-label">Imperiale</span>
+      </div>
+    </div>
+    <div class="formula-box">
+      <div class="formula-label">⊞ Formula di conversione</div>
+      <div class="formula-text">
+        <span class="fwd">→ ${u.fwd}</span><br>
+        <span class="rev">← ${u.rev}</span>
+      </div>
+      ${cat.special ? '<div class="temp-note">⚠ La temperatura NON è una conversione lineare semplice (offset presente)</div>' : ''}
+    </div>
+  `;
+
+  const siInput = conv.querySelector('#si-' + cat.id);
+  const impInput = conv.querySelector('#imp-' + cat.id);
+
+  siInput.addEventListener('input', () => {
+    const v = parseFloat(siInput.value);
+    if (siInput.value === '' || isNaN(v)) {
+      impInput.value = '';
+      state[cat.id].siVal = '';
+      state[cat.id].impVal = '';
+    } else {
+      const res = u.toImp(v);
+      impInput.value = fmt(res);
+      state[cat.id].siVal = siInput.value;
+      state[cat.id].impVal = impInput.value;
+    }
+  });
+
+  impInput.addEventListener('input', () => {
+    const v = parseFloat(impInput.value);
+    if (impInput.value === '' || isNaN(v)) {
+      siInput.value = '';
+      state[cat.id].siVal = '';
+      state[cat.id].impVal = '';
+    } else {
+      const res = u.toSI(v);
+      siInput.value = fmt(res);
+      state[cat.id].impVal = impInput.value;
+      state[cat.id].siVal = siInput.value;
+    }
+  });
+}
+</script>
+</body>
+</html>
